@@ -266,6 +266,7 @@
         const tileCount = canvas.width / gridSize;
         let snake = [{x: 10, y: 10}];
         let food = {x: 15, y: 15};
+        let gameSpeed = 150;
         let direction = {x: 1, y: 0};
         let nextDirection = {x: 1, y: 0};
         let score = 0;
@@ -359,6 +360,12 @@
             if (head.x === food.x && head.y === food.y) {
                 score += 10;
                 scoreDisplay.textContent = score;
+
+                // Increase dificulty every food
+                gameSpeed = Math.max(30 , gameSpeed -10);
+                clearInterval(gameLoopInterval);
+                gameLoopInterval = setInterval(gameLoop, gameSpeed);
+
                 generateFood();
             } else {
                 snake.pop();
@@ -389,6 +396,8 @@
         function startGame() {
             if (gameRunning) return;
 
+            gameSpeed = 150;
+
             const playerName = playerNameInput.value.trim();
             if (!playerName) {
                 alert('Please enter your name to start!');
@@ -405,7 +414,7 @@
             statusDisplay.className = 'status playing';
             generateFood();
             draw();
-            gameLoopInterval = setInterval(gameLoop, 100);
+            gameLoopInterval = setInterval(gameLoop, 150);
         }
 
         // End game
