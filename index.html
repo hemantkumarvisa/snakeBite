@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .info-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .info-box label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .info-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 1em;
+            text-align: center;
+        }
+
+        .info-box input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 5px rgba(118, 75, 162, 0.5);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: #fffacd;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            font-weight: bold;
+            color: #555;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .highscore-item {
+            background: #ffd700;
+        }
+
+        .highscore-item .stat-label {
+            color: #ff6b6b;
+        }
+
+        .highscore-item .stat-value {
+            color: #ff6b6b;
+        }
+
+        canvas {
+            display: block;
+            background: #000;
+            border: 3px solid #667eea;
+            margin: 0 auto 20px;
+            border-radius: 10px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #startBtn {
+            background: #667eea;
+            color: white;
+            grid-column: 1 / 2;
+        }
+
+        #startBtn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #resetBtn {
+            background: #ff6b6b;
+            color: white;
+            grid-column: 2 / 3;
+        }
+
+        #resetBtn:hover {
+            background: #ee5a52;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .status {
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            min-height: 25px;
+        }
+
+        .status.playing {
+            color: #27ae60;
+        }
+
+        .status.game-over {
+            color: #e74c3c;
+        }
+
+        .instructions {
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .instructions p {
+            color: #555;
+            margin: 5px 0;
+        }
+
+        .key {
+            background: #667eea;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐍 Snake Game</h1>
+        
+        <div class="info-section">
+            <div class="info-box">
+                <label for="playerName">Player Name:</label>
+                <input type="text" id="playerName" placeholder="Enter your name" maxlength="20">
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Current Score</div>
+                <div class="stat-value" id="score">0</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item highscore-item">
+                <div class="stat-label">🏆 Highscore</div>
+                <div class="stat-value" id="highscore">0</div>
+            </div>
+            <div class="stat-item highscore-item">
+                <div class="stat-label">🏆 Highscore Name</div>
+                <div class="stat-value" id="highscoreName">---</div>
+            </div>
+        </div>
+
+        <div class="status" id="status"></div>
+
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <div class="controls">
+            <button id="startBtn">Start Game</button>
+            <button id="resetBtn">Reset Highscore</button>
+        </div>
+
+        <div class="instructions">
+            <h3>How to Play:</h3>
+            <p>Use <span class="key">↑</span> <span class="key">↓</span> <span class="key">←</span> <span class="key">→</span> or <span class="key">W</span> <span class="key">A</span> <span class="key">S</span> <span class="key">D</span> to move the snake.</p>
+            <p>Eat the red food to grow and earn points.</p>
+            <p>Don't hit the walls or yourself!</p>
+            <p>Enter your name and click "Start Game" to begin.</p>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const playerNameInput = document.getElementById('playerName');
+        const scoreDisplay = document.getElementById('score');
+        const highscoreDisplay = document.getElementById('highscore');
+        const highscoreNameDisplay = document.getElementById('highscoreName');
+        const statusDisplay = document.getElementById('status');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Game variables
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        let snake = [{x: 10, y: 10}];
+        let food = {x: 15, y: 15};
+        let direction = {x: 1, y: 0};
+        let nextDirection = {x: 1, y: 0};
+        let score = 0;
+        let gameRunning = false;
+        let gameLoopInterval = null;
+
+        // Load highscore from localStorage
+        function loadHighscore() {
+            const saved = localStorage.getItem('snakeHighscore');
+            const savedName = localStorage.getItem('snakeHighscoreName');
+            if (saved) {
+                highscoreDisplay.textContent = saved;
+            }
+            if (savedName) {
+                highscoreNameDisplay.textContent = savedName;
+            }
+        }
+
+        // Save highscore to localStorage
+        function saveHighscore() {
+            const currentHighscore = parseInt(highscoreDisplay.textContent);
+            if (score > currentHighscore) {
+                const playerName = playerNameInput.value.trim() || 'Anonymous';
+                localStorage.setItem('snakeHighscore', score);
+                localStorage.setItem('snakeHighscoreName', playerName);
+                highscoreDisplay.textContent = score;
+                highscoreNameDisplay.textContent = playerName;
+            }
+        }
+
+        // Draw game elements
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw snake
+            ctx.fillStyle = '#00ff00';
+            snake.forEach((segment, index) => {
+                ctx.fillRect(
+                    segment.x * gridSize,
+                    segment.y * gridSize,
+                    gridSize - 1,
+                    gridSize - 1
+                );
+            });
+
+            // Draw head with different color
+            ctx.fillStyle = '#00dd00';
+            ctx.fillRect(
+                snake[0].x * gridSize,
+                snake[0].y * gridSize,
+                gridSize - 1,
+                gridSize - 1
+            );
+
+            // Draw food
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(
+                food.x * gridSize,
+                food.y * gridSize,
+                gridSize - 1,
+                gridSize - 1
+            );
+        }
+
+        // Update game state
+        function update() {
+            direction = nextDirection;
+
+            // Move snake
+            const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
+
+            // Check collision with walls
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                endGame();
+                return;
+            }
+
+            // Check collision with self
+            for (let segment of snake) {
+                if (head.x === segment.x && head.y === segment.y) {
+                    endGame();
+                    return;
+                }
+            }
+
+            snake.unshift(head);
+
+            // Check if food is eaten
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreDisplay.textContent = score;
+                generateFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        // Generate new food position
+        function generateFood() {
+            let newFood;
+            let valid = false;
+            while (!valid) {
+                newFood = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+                valid = !snake.some(segment => segment.x === newFood.x && segment.y === newFood.y);
+            }
+            food = newFood;
+        }
+
+        // Game loop
+        function gameLoop() {
+            update();
+            draw();
+        }
+
+        // Start game
+        function startGame() {
+            if (gameRunning) return;
+
+            const playerName = playerNameInput.value.trim();
+            if (!playerName) {
+                alert('Please enter your name to start!');
+                return;
+            }
+
+            snake = [{x: 10, y: 10}];
+            direction = {x: 1, y: 0};
+            nextDirection = {x: 1, y: 0};
+            score = 0;
+            scoreDisplay.textContent = '0';
+            gameRunning = true;
+            statusDisplay.textContent = '🎮 Game Running...';
+            statusDisplay.className = 'status playing';
+            generateFood();
+            draw();
+            gameLoopInterval = setInterval(gameLoop, 100);
+        }
+
+        // End game
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameLoopInterval);
+            statusDisplay.textContent = '💀 Game Over! Final Score: ' + score;
+            statusDisplay.className = 'status game-over';
+            saveHighscore();
+        }
+
+        // Reset highscore
+        function resetHighscore() {
+            if (confirm('Are you sure you want to reset the highscore?')) {
+                localStorage.removeItem('snakeHighscore');
+                localStorage.removeItem('snakeHighscoreName');
+                highscoreDisplay.textContent = '0';
+                highscoreNameDisplay.textContent = '---';
+            }
+        }
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+
+            switch(e.key.toLowerCase()) {
+                case 'arrowup':
+                case 'w':
+                    if (direction.y === 0) nextDirection = {x: 0, y: -1};
+                    e.preventDefault();
+                    break;
+                case 'arrowdown':
+                case 's':
+                    if (direction.y === 0) nextDirection = {x: 0, y: 1};
+                    e.preventDefault();
+                    break;
+                case 'arrowleft':
+                case 'a':
+                    if (direction.x === 0) nextDirection = {x: -1, y: 0};
+                    e.preventDefault();
+                    break;
+                case 'arrowright':
+                case 'd':
+                    if (direction.x === 0) nextDirection = {x: 1, y: 0};
+                    e.preventDefault();
+                    break;
+            }
+        });
+
+        // Event listeners
+        startBtn.addEventListener('click', startGame);
+        resetBtn.addEventListener('click', resetHighscore);
+
+        // Initialize
+        loadHighscore();
+        draw();
+        statusDisplay.textContent = '👋 Ready to Play! Enter your name and click Start.';
+    </script>
+</body>
+</html>
